@@ -22,6 +22,8 @@ Webhooks are synchronous. Commerce waits for the webhook response before it cont
 
 The payload is the same for `before` and `after` webhooks, except that the payload of an `after` webhook also contains a `result` field with the result of the original operation.
 
+The following sections provide detailed information about each webhook, including its trigger sources and payload. They are organized by module, which may differ from the order displayed in the Commerce Admin.
+
 * [Cart and quote](#cart-and-quote)
 * [Cart price rules](#cart-price-rules)
 * [Catalog](#catalog)

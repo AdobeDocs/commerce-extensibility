@@ -11,7 +11,7 @@ This section uses common scenarios to describe how to implement webhooks on Adob
 
 The Checkout Starter Kit describes additional use cases for out of process webhooks.
 
-* [Payments](../../starter-kit/checkout/payments-use-cases.md)
+* [Payments](../../starter-kit/checkout/payment-use-cases.md)
 * [Shipping](../../starter-kit/checkout/shipping-use-cases.md)
-* [Taxes](../../starter-kit/checkout/taxes-use-cases.md)
-* [Totals](../../starter-kit/checkout/totals-use-cases.md)
+* [Taxes](../../starter-kit/checkout/tax-use-cases.md)
+* [Totals](../../starter-kit/checkout/totals-collector-use-cases.md)

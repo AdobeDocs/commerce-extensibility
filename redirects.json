@@ -1,7 +1,7 @@
 {
-    "total": 349,
+    "total": 348,
     "offset": 0,
-    "limit": 349,
+    "limit": 348,
     "data": [
         {
             "Source": "/commerce/extensibility",
@@ -14,10 +14,6 @@
         {
             "Source": "/commerce/extensibility/webhooks/xml-schema/",
             "Destination": "/commerce/extensibility/webhooks/xml-schema"
-        },
-        {
-            "Source": "/commerce/extensibility/webhooks/webhooks-reference/",
-            "Destination": "/commerce/extensibility/webhooks/webhooks-reference"
         },
         {
             "Source": "/commerce/extensibility/webhooks/testing/",

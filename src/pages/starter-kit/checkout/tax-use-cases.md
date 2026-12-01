@@ -341,11 +341,11 @@ The adjustment refund and fee amounts are tax-exclusive, and the action can simp
 
 You can record each paid invoice and refunded credit memo with a tax provider by subscribing to the `observer.sales_order_invoice_save_after` and `observer.sales_order_creditmemo_save_after` events. The `collect_taxes` webhook only calculates an estimate while the customer shops, but tax providers also need a saved document for each invoice and refund, because merchants file their tax returns from those documents.
 
-Commerce sends these events asynchronously, so a slow or unavailable provider doesn't delay invoice or refund creation, and I/O Events delivers a failed event again.
+Commerce sends these events asynchronously, so a slow or unavailable provider doesn't delay invoice or refund creation, and I/O Events [delivers a failed event again](https://developer.adobe.com/events/docs/common/retry-doc).
 
-When you [install the app](tax-install.md#install), App Management creates the **Checkout Tax Reporting** event provider and subscribes the `record-tax-document` action to both events. The action reads Commerce through the REST API with the app's `AIO_COMMERCE_AUTH_IMS_*` credentials.
+When you [install the app](tax-install.md#install), App Management creates the **Checkout Tax Reporting** event provider and subscribes the `record-tax-document` action to both events.
 
-Refer to [`actions/record-tax-document/index.js`](https://github.com/adobe/commerce-checkout-starter-kit/blob/main/apps/tax-integration/src/commerce-extensibility-1/actions/record-tax-document/index.js) for an example of how to record the documents. The example saves each document in App Builder State for seven days instead of sending it to a tax provider. To connect a tax provider, replace the `recordWithProvider` function with a call to the provider's API.
+Refer to [`actions/record-tax-document/index.js`](https://github.com/adobe/commerce-checkout-starter-kit/blob/main/apps/tax-integration/src/commerce-extensibility-1/actions/record-tax-document/index.js) for an example of how to record the documents. The example saves each document in App Builder State for seven days instead of sending it to a tax provider.
 
 ### Payload
 
@@ -362,7 +362,7 @@ Both events send only the `entity_id` of the invoice or credit memo, and App Man
 }
 ```
 
-Commerce sends `save_after` events before it commits the database transaction, so the action reads the invoice or credit memo and its order through the REST API instead of using the event data. It records only paid invoices and refunded credit memos, which both have state `2`, and skips the others.
+Commerce sends `save_after` events before it commits the database transaction, so the action reads the invoice or credit memo and its order through the REST API instead of using the event data. It records only paid invoices and refunded credit memos, and skips the others.
 
 ### Tax document
 
@@ -406,9 +406,9 @@ For a credit memo, `invoiceNumber` is the number of its invoice. A credit memo t
 
 ### Connect a tax provider
 
-The `recordWithProvider` function receives the tax document and an object with the `order`, the invoice or credit memo as `salesDocument`, the original `invoice` of a credit memo, and a `signal`. Use them for the customer, addresses, exemptions, tax classes, and `base_*` amounts if the provider needs them. Pass `signal` to your HTTP client, so the request stops after 20 seconds.
+To connect a tax provider, replace the `recordWithProvider` function with a call to the provider's API. Besides the tax document, the function receives the order, the invoice or credit memo, and the original invoice of a credit memo, so you can send the customer, addresses, and exemptions that the provider needs. Identify each product the same way your tax calculation does, for example by SKU or by a tax code. If you store tax codes as [custom attributes of tax classes](#propagate-custom-attributes-of-tax-classes), read them from the `custom_attributes` of the order items.
 
-Return `{ id, totalTax, duplicate }`, with `duplicate: true` if the provider already had the document. Return `totalTax` as a positive amount for credit memos too, because the action compares it with the tax that Commerce saved. If the two differ, the action returns `status: "mismatch"` and logs a warning, so you can reconcile with the provider without changing the order.
+The action compares the tax that the provider recorded with the tax that Commerce saved, and logs a warning when they differ, so you can reconcile with the provider without changing the order.
 
 Before you use a real provider:
 
@@ -417,20 +417,8 @@ Before you use a real provider:
 - Make sure that only one app records each sale.
 - Keep document codes unique for each document type, because invoice and credit memo numbers can be equal. If several stores or environments use the same provider account, add a prefix.
 - After a timeout, look up the document by its code and type before sending it again, because the provider may have saved it.
-- Convert `date` and `orderDate` to the store's time zone if the provider expects a local date.
-- For a credit memo, the provider may need the date of the original sale. Read it from `invoice.created_at`.
+- Send dates in the store's time zone if the provider expects a local date. For a credit memo, the provider may also need the date of the original invoice.
 - Convert refund amounts to negative values if the provider requires them.
-
-### Retries
-
-I/O Events [delivers an event again](https://developer.adobe.com/events/docs/common/retry-doc) when the action returns `429` or a `5xx` status. The action returns these statuses:
-
-- `200` when the document is recorded, was already recorded, or is skipped.
-- `500` when a later delivery can succeed, for example when the invoice isn't visible through REST yet or the provider request fails.
-- `400` when the invoice or credit memo data is invalid.
-- `409` when a different document already uses the same code.
-
-I/O Events doesn't retry `400` and `409`, so look for "Tax document rejected" in the action logs. I/O Events also disables the registration when most deliveries fail, so monitor the `checkout.record_tax_document.events_total` metric.
 
 ## Tax inclusive vs tax exclusive pricing
 

@@ -345,7 +345,7 @@ Commerce sends these events asynchronously, so a slow or unavailable provider do
 
 When you [install the app](tax-install.md#install), App Management creates the **Checkout Tax Reporting** event provider and subscribes the `record-tax-document` action to both events.
 
-Refer to [`actions/record-tax-document/index.js`](https://github.com/adobe/commerce-checkout-starter-kit/blob/main/apps/tax-integration/src/commerce-extensibility-1/actions/record-tax-document/index.js) for an example of how to record the documents. The example saves each document in App Builder State for seven days instead of sending it to a tax provider.
+Refer to [`actions/record-tax-document/index.js`](https://github.com/adobe/commerce-checkout-starter-kit/blob/main/apps/tax-integration/src/commerce-extensibility-1/actions/record-tax-document/index.js) for an example of how to record the documents. The example saves each document in App Builder State for seven days instead of sending it to a tax provider. To use a real provider, replace the `recordWithProvider` function with a call to its API.
 
 ### Payload
 
@@ -403,22 +403,6 @@ The action builds the tax document from the amounts that Commerce saved, so it d
 The `number` of a line is the order item ID. Commerce doesn't calculate totals for a configurable product's child or a dynamic bundle's parent, so the document leaves those lines out. A configurable product is recorded on its parent line, and a dynamic bundle on its child lines.
 
 For a credit memo, `invoiceNumber` is the number of its invoice. A credit memo that refunds only shipping or an adjustment has no lines. All amounts are in the order currency, and dates are the UTC date of `created_at`.
-
-### Connect a tax provider
-
-To connect a tax provider, replace the `recordWithProvider` function with a call to the provider's API. Besides the tax document, the function receives the order, the invoice or credit memo, and the original invoice of a credit memo, so you can send the customer, addresses, and exemptions that the provider needs. Identify each product the same way your tax calculation does, for example by SKU or by a tax code. If you store tax codes as [custom attributes of tax classes](#propagate-custom-attributes-of-tax-classes), read them from the `custom_attributes` of the order items.
-
-The action compares the tax that the provider recorded with the tax that Commerce saved, and logs a warning when they differ, so you can reconcile with the provider without changing the order.
-
-Before you use a real provider:
-
-- Agree with the merchant and the provider on when a sale is recorded. This example records invoices when they are paid, while some providers expect the sale when the order is placed or shipped.
-- Decide whether the provider calculates the tax again or records the tax that Commerce collected. Some providers support both, and a new calculation can differ from what the customer paid.
-- Make sure that only one app records each sale.
-- Keep document codes unique for each document type, because invoice and credit memo numbers can be equal. If several stores or environments use the same provider account, add a prefix.
-- After a timeout, look up the document by its code and type before sending it again, because the provider may have saved it.
-- Send dates in the store's time zone if the provider expects a local date. For a credit memo, the provider may also need the date of the original invoice.
-- Convert refund amounts to negative values if the provider requires them.
 
 ## Tax inclusive vs tax exclusive pricing
 

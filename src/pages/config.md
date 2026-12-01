@@ -93,6 +93,7 @@
     - [Tax](/starter-kit/checkout/tax-install.md)
         - [Module installation](/starter-kit/checkout/tax-install.md)
         - [Use cases](/starter-kit/checkout/tax-use-cases.md)
+        - [Tax reporting](/starter-kit/checkout/tax-reporting.md)
         - [Javascript API usage](/starter-kit/checkout/tax-usage.md)
         - [REST API reference](/starter-kit/checkout/tax-reference.md)
     - [Totals collector](/starter-kit/checkout/totals-collector-install.md)

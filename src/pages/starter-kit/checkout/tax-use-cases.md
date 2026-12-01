@@ -12,6 +12,9 @@ This page explores different use cases and scenarios for implementing tax integr
 
 For more general use cases, refer to [use-cases](use-cases.md).
 
+Tax calculation and recording a sale with a tax provider are separate integration steps.
+See [Tax reporting](tax-reporting.md) for a runnable demonstration of invoice and refund recording, order references, and event replay.
+
 ## Collect taxes
 
 You can calculate and apply taxes on shopping carts during checkout by using the `plugin.magento.out_of_process_tax_management.api.oop_tax_collection.collect_taxes` webhook. See [webhooks](../../webhooks/index.md) to learn how to set up a webhook.

@@ -349,20 +349,7 @@ Refer to [`actions/record-tax-document/index.js`](https://github.com/adobe/comme
 
 ### Payload
 
-Both events send only the `entity_id` of the invoice or credit memo, and App Management adds the app ID to the event type:
-
-```json
-{
-  "type": "com.adobe.commerce.checkout_tax_integration.observer.sales_order_invoice_save_after",
-  "data": {
-    "value": {
-      "entity_id": 11
-    }
-  }
-}
-```
-
-Commerce sends `save_after` events before it commits the database transaction, so the action reads the invoice or credit memo and its order through the REST API instead of using the event data. It records only paid invoices and refunded credit memos, and skips the others.
+Both events send only the `entity_id` of the invoice or credit memo. Commerce sends `save_after` events before it commits the database transaction, so the action reads the invoice or credit memo and its order through the REST API instead of using the event data. It records only paid invoices and refunded credit memos, and skips the others.
 
 ### Tax document
 

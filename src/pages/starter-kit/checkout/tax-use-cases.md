@@ -339,16 +339,13 @@ The adjustment refund and fee amounts are tax-exclusive, and the action can simp
 
 ## Record tax for invoices and credit memos
 
-The `collect_taxes` webhook calculates a tax estimate while the customer shops. Tax providers also need a saved document for each invoice and refund, because merchants file their tax returns from those documents. The `tax-integration` app includes a demo action, `record-tax-document`, that records paid invoices and refunded credit memos when Commerce saves them.
+You can record each paid invoice and refunded credit memo with a tax provider by subscribing to the `observer.sales_order_invoice_save_after` and `observer.sales_order_creditmemo_save_after` events. The `collect_taxes` webhook only calculates an estimate while the customer shops, but tax providers also need a saved document for each invoice and refund, because merchants file their tax returns from those documents.
 
-The action subscribes to these events instead of using a webhook, so a slow or unavailable provider doesn't block invoice creation, and I/O Events delivers a failed event again:
+Commerce sends these events asynchronously, so a slow or unavailable provider doesn't delay invoice or refund creation, and I/O Events delivers a failed event again.
 
-- `observer.sales_order_invoice_save_after`
-- `observer.sales_order_creditmemo_save_after`
+When you [install the app](tax-install.md#install), App Management creates the **Checkout Tax Reporting** event provider and subscribes the `record-tax-document` action to both events. The action reads Commerce through the REST API with the app's `AIO_COMMERCE_AUTH_IMS_*` credentials.
 
-To enable the action, add `ENABLE_TAX_REPORTING_DEMO=true` to the `.env` file in `apps/tax-integration`, then run `npm run postinstall` and `aio app deploy`. When you [install the app](../../app-management/installation/index.md), App Management creates the **Checkout Tax Reporting** event provider and subscribes the action to both events. The action reads Commerce through the REST API with the app's `AIO_COMMERCE_AUTH_IMS_*` credentials.
-
-Refer to [`actions/record-tax-document/index.js`](https://github.com/adobe/commerce-checkout-starter-kit/blob/main/apps/tax-integration/src/commerce-extensibility-1/actions/record-tax-document/index.js) for an example of how to record the documents. The demo saves each document in App Builder State for seven days instead of sending it to a tax provider. To connect a tax provider, replace the `recordWithProvider` function with a call to the provider's API.
+Refer to [`actions/record-tax-document/index.js`](https://github.com/adobe/commerce-checkout-starter-kit/blob/main/apps/tax-integration/src/commerce-extensibility-1/actions/record-tax-document/index.js) for an example of how to record the documents. The example saves each document in App Builder State for seven days instead of sending it to a tax provider. To connect a tax provider, replace the `recordWithProvider` function with a call to the provider's API.
 
 ### Payload
 
@@ -409,16 +406,19 @@ For a credit memo, `invoiceNumber` is the number of its invoice. A credit memo t
 
 ### Connect a tax provider
 
-The `recordWithProvider` function receives the tax document and an object with the `order`, the invoice or credit memo as `salesDocument`, the original `invoice` of a credit memo, and a `signal`. Use them for addresses, exemptions, tax classes, and `base_*` amounts if the provider needs them. Pass `signal` to your HTTP client, so the request stops after 20 seconds.
+The `recordWithProvider` function receives the tax document and an object with the `order`, the invoice or credit memo as `salesDocument`, the original `invoice` of a credit memo, and a `signal`. Use them for the customer, addresses, exemptions, tax classes, and `base_*` amounts if the provider needs them. Pass `signal` to your HTTP client, so the request stops after 20 seconds.
 
-Return `{ id, totalTax, duplicate }`, with `duplicate: true` if the provider already had the document. If `totalTax` differs from the Commerce tax, the action returns `status: "mismatch"` and logs a warning, so you can reconcile with the provider without changing the order.
+Return `{ id, totalTax, duplicate }`, with `duplicate: true` if the provider already had the document. Return `totalTax` as a positive amount for credit memos too, because the action compares it with the tax that Commerce saved. If the two differ, the action returns `status: "mismatch"` and logs a warning, so you can reconcile with the provider without changing the order.
 
 Before you use a real provider:
 
-- Agree with the merchant and the provider on when a sale is recorded. This demo records invoices when they are paid, while some providers expect the sale when the order is placed or shipped.
+- Agree with the merchant and the provider on when a sale is recorded. This example records invoices when they are paid, while some providers expect the sale when the order is placed or shipped.
+- Decide whether the provider calculates the tax again or records the tax that Commerce collected. Some providers support both, and a new calculation can differ from what the customer paid.
 - Make sure that only one app records each sale.
 - Keep document codes unique for each document type, because invoice and credit memo numbers can be equal. If several stores or environments use the same provider account, add a prefix.
-- After a timeout, look up the document by its code before sending it again, because the provider may have saved it.
+- After a timeout, look up the document by its code and type before sending it again, because the provider may have saved it.
+- Convert `date` and `orderDate` to the store's time zone if the provider expects a local date.
+- For a credit memo, the provider may need the date of the original sale. Read it from `invoice.created_at`.
 - Convert refund amounts to negative values if the provider requires them.
 
 ### Retries

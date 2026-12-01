@@ -12,8 +12,6 @@ This page explores different use cases and scenarios for implementing tax integr
 
 For more general use cases, refer to [use-cases](use-cases.md).
 
-To record invoices and credit memos with a tax provider after the order is placed, see [Record tax for invoices and refunds](tax-reporting.md).
-
 ## Collect taxes
 
 You can calculate and apply taxes on shopping carts during checkout by using the `plugin.magento.out_of_process_tax_management.api.oop_tax_collection.collect_taxes` webhook. See [webhooks](../../webhooks/index.md) to learn how to set up a webhook.
@@ -338,6 +336,101 @@ The adjustment refund and fee amounts are tax-exclusive, and the action can simp
   }
 ]
 ```
+
+## Record tax for invoices and credit memos
+
+The `collect_taxes` webhook calculates a tax estimate while the customer shops. Tax providers also need a saved document for each invoice and refund, because merchants file their tax returns from those documents. The `tax-integration` app includes a demo action, `record-tax-document`, that records paid invoices and refunded credit memos when Commerce saves them.
+
+The action subscribes to these events instead of using a webhook, so a slow or unavailable provider doesn't block invoice creation, and I/O Events delivers a failed event again:
+
+- `observer.sales_order_invoice_save_after`
+- `observer.sales_order_creditmemo_save_after`
+
+To enable the action, add `ENABLE_TAX_REPORTING_DEMO=true` to the `.env` file in `apps/tax-integration`, then run `npm run postinstall` and `aio app deploy`. When you [install the app](../../app-management/installation/index.md), App Management creates the **Checkout Tax Reporting** event provider and subscribes the action to both events. The action reads Commerce through the REST API with the app's `AIO_COMMERCE_AUTH_IMS_*` credentials.
+
+Refer to [`actions/record-tax-document/index.js`](https://github.com/adobe/commerce-checkout-starter-kit/blob/main/apps/tax-integration/src/commerce-extensibility-1/actions/record-tax-document/index.js) for an example of how to record the documents. The demo saves each document in App Builder State for seven days instead of sending it to a tax provider. To connect a tax provider, replace the `recordWithProvider` function with a call to the provider's API.
+
+### Payload
+
+Both events send only the `entity_id` of the invoice or credit memo, and App Management adds the app ID to the event type:
+
+```json
+{
+  "type": "com.adobe.commerce.checkout_tax_integration.observer.sales_order_invoice_save_after",
+  "data": {
+    "value": {
+      "entity_id": 11
+    }
+  }
+}
+```
+
+Commerce sends `save_after` events before it commits the database transaction, so the action reads the invoice or credit memo and its order through the REST API instead of using the event data. It records only paid invoices and refunded credit memos, which both have state `2`, and skips the others.
+
+### Tax document
+
+The action builds the tax document from the amounts that Commerce saved, so it doesn't calculate the tax again. Each invoice and credit memo becomes its own document. For example, if an order for two shirts is invoiced one shirt at a time, the provider receives two invoice documents with half of the order's tax each.
+
+```json
+{
+  "type": "invoice",
+  "code": "000000011",
+  "invoiceNumber": null,
+  "orderNumber": "000000100",
+  "orderDate": "2026-01-15",
+  "date": "2026-01-16",
+  "currency": "USD",
+  "storeId": 1,
+  "lines": [
+    {
+      "number": "501",
+      "sku": "SHIRT",
+      "productType": "simple",
+      "parentOrderItemId": null,
+      "quantity": 1,
+      "rowTotal": 100,
+      "rowTotalIncludingTax": 108.1,
+      "discountAmount": 0,
+      "discountTaxCompensationAmount": 0,
+      "taxAmount": 8.1
+    }
+  ],
+  "shippingAmount": 0,
+  "shippingTaxAmount": 0,
+  "adjustmentFee": 0,
+  "adjustmentRefund": 0,
+  "taxAmount": 8.1
+}
+```
+
+The `number` of a line is the order item ID. Commerce doesn't calculate totals for a configurable product's child or a dynamic bundle's parent, so the document leaves those lines out. A configurable product is recorded on its parent line, and a dynamic bundle on its child lines.
+
+For a credit memo, `invoiceNumber` is the number of its invoice. A credit memo that refunds only shipping or an adjustment has no lines. All amounts are in the order currency, and dates are the UTC date of `created_at`.
+
+### Connect a tax provider
+
+The `recordWithProvider` function receives the tax document and an object with the `order`, the invoice or credit memo as `salesDocument`, the original `invoice` of a credit memo, and a `signal`. Use them for addresses, exemptions, tax classes, and `base_*` amounts if the provider needs them. Pass `signal` to your HTTP client, so the request stops after 20 seconds.
+
+Return `{ id, totalTax, duplicate }`, with `duplicate: true` if the provider already had the document. If `totalTax` differs from the Commerce tax, the action returns `status: "mismatch"` and logs a warning, so you can reconcile with the provider without changing the order.
+
+Before you use a real provider:
+
+- Agree with the merchant and the provider on when a sale is recorded. This demo records invoices when they are paid, while some providers expect the sale when the order is placed or shipped.
+- Make sure that only one app records each sale.
+- Keep document codes unique for each document type, because invoice and credit memo numbers can be equal. If several stores or environments use the same provider account, add a prefix.
+- After a timeout, look up the document by its code before sending it again, because the provider may have saved it.
+- Convert refund amounts to negative values if the provider requires them.
+
+### Retries
+
+I/O Events [delivers an event again](https://developer.adobe.com/events/docs/common/retry-doc) when the action returns `429` or a `5xx` status. The action returns these statuses:
+
+- `200` when the document is recorded, was already recorded, or is skipped.
+- `500` when a later delivery can succeed, for example when the invoice isn't visible through REST yet or the provider request fails.
+- `400` when the invoice or credit memo data is invalid.
+- `409` when a different document already uses the same code.
+
+I/O Events doesn't retry `400` and `409`, so look for "Tax document rejected" in the action logs. I/O Events also disables the registration when most deliveries fail, so monitor the `checkout.record_tax_document.events_total` metric.
 
 ## Tax inclusive vs tax exclusive pricing
 

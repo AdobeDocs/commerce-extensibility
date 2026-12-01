@@ -12,8 +12,7 @@ This page explores different use cases and scenarios for implementing tax integr
 
 For more general use cases, refer to [use-cases](use-cases.md).
 
-Tax calculation and recording a sale with a tax provider are separate integration steps.
-See [Tax reporting](tax-reporting.md) for a runnable demonstration of invoice and refund recording, order references, and event replay.
+To record invoices and credit memos with a tax provider after the order is placed, see [Record tax for invoices and refunds](tax-reporting.md).
 
 ## Collect taxes
 

@@ -12,7 +12,7 @@ When implementing out-of-process totals collector integrations, consider respons
 
 ## Identify cart items
 
-Read item data from `shippingAssignment.items`. It lists every item in the current calculation, including the child items of bundle and configurable products and the items added in the current request, with their current quantities and amounts. Don't read item data from `quote.items`. Its content depends on how Commerce loaded the cart in that request: it can be empty, it can list only the visible items that were loaded with the cart, or it can hold quantities from before the current change. It never has child items or items added in the current request.
+Read item data from `shippingAssignment.items`. It lists every item in the current calculation, including the child items of bundle and configurable products and the items added in the current request, with their current quantities and amounts. Don't read item data from `quote.items`. Its content depends on how Commerce loaded the cart in that request: it can be empty, it can list only the visible items that were loaded with the cart, or it can hold quantities from before the current change. It has no child items, and it can leave out the items added in the current request until the cart is saved and loaded again.
 
 In the request that adds a product to the cart, Commerce collects totals before it saves the new items. In those calls, a new item has no `item_id`, and its child items have no `parent_item_id`. To identify items in every call, each item in `shippingAssignment.items` has these fields:
 
@@ -34,7 +34,9 @@ The [tax webhook](tax-use-cases.md#payload) sends the same `line_key` for each p
 
 Use the `quote` object for cart-level data, such as `customer_id` or `coupon_code`, and read item data from `shippingAssignment.items`. If your app doesn't use the `quote` object, leave it out of the hook fields, or select only the `quote` fields that your app reads.
 
-Some `quote` values change type between the calls of one request, because they are set in memory before the cart is saved and read from the database after it is loaded. For example, `store_id` can be `1` in one call and `"1"` in the next, and `customer_group_id`, `customer_is_guest`, and `is_virtual` can be `null` before the cart is saved and `"0"` after it is loaded. Convert these values before you compare them. If a value that changes type is in the request body, Commerce can't reuse a cached response for the next call. See [Calls and caching](totals-collector-fees.md#calls-and-caching).
+Some `quote` values change type between the calls of one request, because they are set in memory before the cart is saved and read from the database after it is loaded. For example, `store_id` can be `1` in one call and `"1"` in the next, and `customer_group_id`, `customer_is_guest`, and `is_virtual` can be `null` before the cart is saved and `"0"` after it is loaded. Convert these values before you compare them.
+
+Commerce reuses a webhook response for a later call with the same URL, body, and headers. It does this within the same request even when the webhook has no cache TTL, and across requests when it has one. See the `ttl` attribute in [Webhook XML schema](../../webhooks/xml-schema.md#hook-element). If a value that changes type is in the request body, the body of the next call is different, so Commerce calls your app again.
 
 ## External discount engine
 

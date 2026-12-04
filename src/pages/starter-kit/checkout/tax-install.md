@@ -17,6 +17,8 @@ For more ideas on how you can use the tax module, refer to [tax use cases](tax-u
 * Adobe Commerce on cloud infrastructure or on-premises: 2.4.5+
 * PHP 8.1+
 * Magento Open Source is not supported.
+* The I/O Events and I/O Events for Adobe Commerce [services](../../app-management/initialize-app.md#prerequisites) in your Adobe Developer Console project, because the app subscribes to Commerce events.
+* On Adobe Commerce 2.4.5, the [Adobe I/O Events for Adobe Commerce](../../events/installation.md) modules. Commerce 2.4.6 and later loads them automatically.
 
 ## Installation
 
@@ -44,9 +46,13 @@ The `tax-integration` app uses an [App Management custom installation step](../.
 
 Installing the app creates a demo tax integration, **My tax integration**, using the `/V1/oope_tax_management/tax_integration` REST endpoint, allowing you to test out-of-process tax calculation right away.
 
+It also creates the **Checkout Tax Reporting** event provider and subscribes the `record-tax-document` action to invoice and credit memo events, as described in [Record tax for invoices and credit memos](tax-use-cases.md#record-tax-for-invoices-and-credit-memos).
+
 ### Uninstall
 
 Uninstalling the app disables this tax integration using the same endpoint. Commerce immediately goes back to calculating tax itself, instead of calling out to the app. If you re-install the app later, the same tax integration is turned back on, instead of being created again.
+
+Uninstalling also removes the event subscriptions and the **Checkout Tax Reporting** event provider.
 
 ## Limitations
 

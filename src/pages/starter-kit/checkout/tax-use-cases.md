@@ -337,6 +337,60 @@ The adjustment refund and fee amounts are tax-exclusive, and the action can simp
 ]
 ```
 
+## Record tax for invoices and credit memos
+
+You can record each paid invoice and refunded credit memo with a tax provider by subscribing to the `observer.sales_order_invoice_save_after` and `observer.sales_order_creditmemo_save_after` events. The `collect_taxes` webhook only calculates an estimate while the customer shops, but tax providers also need a saved document for each invoice and refund, because merchants file their tax returns from those documents.
+
+Commerce sends these events asynchronously, so a slow or unavailable provider doesn't delay invoice or refund creation, and I/O Events [delivers a failed event again](https://developer.adobe.com/events/docs/common/retry-doc).
+
+When you [install the app](tax-install.md#install), App Management creates the **Checkout Tax Reporting** event provider and subscribes the `record-tax-document` action to both events.
+
+Refer to [`actions/record-tax-document/index.js`](https://github.com/adobe/commerce-checkout-starter-kit/blob/main/apps/tax-integration/src/commerce-extensibility-1/actions/record-tax-document/index.js) for an example of how to record the documents. The example saves each document in App Builder State for seven days instead of sending it to a tax provider. To use a real provider, replace the `recordWithProvider` function with a call to its API.
+
+### Payload
+
+Both events send only the `entity_id` of the invoice or credit memo. Commerce sends `save_after` events before it commits the database transaction, so the action reads the invoice or credit memo and its order through the REST API instead of using the event data. It records only paid invoices and refunded credit memos, and skips the others.
+
+### Tax document
+
+The action builds the tax document from the amounts that Commerce saved, so it doesn't calculate the tax again. Each invoice and credit memo becomes its own document. For example, if an order for two shirts is invoiced one shirt at a time, the provider receives two invoice documents with half of the order's tax each.
+
+```json
+{
+  "type": "invoice",
+  "code": "000000011",
+  "invoiceNumber": null,
+  "orderNumber": "000000100",
+  "orderDate": "2026-01-15",
+  "date": "2026-01-16",
+  "currency": "USD",
+  "storeId": 1,
+  "lines": [
+    {
+      "number": "501",
+      "sku": "SHIRT",
+      "productType": "simple",
+      "parentOrderItemId": null,
+      "quantity": 1,
+      "rowTotal": 100,
+      "rowTotalIncludingTax": 108.1,
+      "discountAmount": 0,
+      "discountTaxCompensationAmount": 0,
+      "taxAmount": 8.1
+    }
+  ],
+  "shippingAmount": 0,
+  "shippingTaxAmount": 0,
+  "adjustmentFee": 0,
+  "adjustmentRefund": 0,
+  "taxAmount": 8.1
+}
+```
+
+The `number` of a line is the order item ID. Commerce doesn't calculate totals for a configurable product's child or a dynamic bundle's parent, so the document leaves those lines out. A configurable product is recorded on its parent line, and a dynamic bundle on its child lines.
+
+For a credit memo, `invoiceNumber` is the number of its invoice. A credit memo that refunds only shipping or an adjustment has no lines. All amounts are in the order currency, and dates are the UTC date of `created_at`.
+
 ## Tax inclusive vs tax exclusive pricing
 
 Adobe Commerce supports two pricing models for tax calculation: tax-inclusive and tax-exclusive pricing. The `is_tax_included` flag in the webhook payload indicates the model used for each line item:

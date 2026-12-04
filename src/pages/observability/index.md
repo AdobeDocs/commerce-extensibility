@@ -62,3 +62,7 @@ One of OpenTelemetry's key advantages is its vendor-neutral design, which allows
 The following diagram illustrates the high-level architecture of observability is implemented in Adobe Commerce as a Cloud Service and PaaS instances that implement App Builder apps. It shows key components and how they interact to provide comprehensive observability.
 
 ![Flowchart](../images/observability/observability.png)
+
+## Metrics reference
+
+The observability module exports metrics for webhook delivery attempts, successful deliveries, HTTP 429 responses, and response times, as well as event queuing, successful deliveries, and acknowledgment times. See the [metrics reference](metrics.md) for metric names, types, and measurement details.

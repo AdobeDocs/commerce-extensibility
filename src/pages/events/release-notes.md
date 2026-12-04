@@ -12,6 +12,16 @@ These release notes describe the latest version of Adobe I/O Events for Adobe Co
 
 See [Update Adobe I/O Events for Adobe Commerce](installation.md#update-adobe-io-events-for-adobe-commerce) for upgrade instructions.
 
+## Version 1.25.0
+
+### Release date
+
+December 2, 2026
+
+### Bug fixes
+
+* Storing events no longer clears cached content, such as the full page cache or Fastly cache. Previously, each event could trigger an unnecessary cache purge request, which slowed down the request that triggered the event. \<!-- CEXT-7125 --\>
+
 ## Version 1.24.0
 
 ### Release date

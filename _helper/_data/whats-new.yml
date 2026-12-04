@@ -2,8 +2,24 @@
 title: What's new
 description: This section contains the changes made in the last 60 days. Minor updates,
   such as copy editing, are excluded from this list.
-updated: Tue Dec 1 10:50:06 2026
+updated: Fri Dec 4 15:30:35 2026
 entries:
+- description: Released Adobe Commerce Webhooks 1.23.0 and Adobe I/O Events for Adobe
+    Commerce 1.25.0.<br/>- [Webhooks 1.23.0:](https://developer.adobe.com/commerce/extensibility/webhooks/release-notes)
+    Cart items in webhook payloads can now include keys that identify each cart line,
+    including unsaved items. The `webhooks:info` command and the Webhooks List Admin
+    page now show payload details for more sales, email, and cart price rule webhooks.<br/>-
+    [Events 1.25.0:](https://developer.adobe.com/commerce/extensibility/events/release-notes)
+    Storing events no longer triggers unnecessary cache purge requests.
+  versions: ''
+  type: major-update, release-notes
+  date: '2026-12-03'
+  link: https://github.com/AdobeDocs/commerce-extensibility/pull/650
+  merge_commit: b29a0598e21b82b4282259c3b6c47c535f32438b
+  contributor: oshmyheliuk
+  labels:
+  - major-update
+  - release-notes
 - description: Added the [Webhooks reference](https://developer.adobe.com/commerce/extensibility/webhooks/webhooks-reference)
     topic, which describes each Adobe Commerce webhook, including its payload and
     execution details.

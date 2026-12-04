@@ -82,6 +82,8 @@ The request body includes the quote, shipping assignment, and current totals —
     "items": [
       {
         "item_id": "1",
+        "line_key": "item-1",
+        "parent_line_key": null,
         "quote_id": "1",
         "sku": "simple-product-1",
         "price": 500,
@@ -98,7 +100,7 @@ The request body includes the quote, shipping assignment, and current totals —
 }
 ```
 
-Your endpoint can use any combination of item data, cart totals, the computed shipping amount, and the shipping discount amount to determine which fees to apply and at what amounts.
+Your endpoint can use any combination of item data, cart totals, the computed shipping amount, and the shipping discount amount to determine which fees to apply and at what amounts. Read item data from `shippingAssignment.items` rather than `quote.items`. See [Identify cart items](totals-collector-development-considerations.md#identify-cart-items).
 
 ## Response format
 

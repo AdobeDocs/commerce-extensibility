@@ -288,6 +288,41 @@ In the [`setShippingMethodsOnCart` mutation](https://developer.adobe.com/commerc
 }
 ```
 
+## Show an unavailable shipping rate
+
+Use the `get_rates` after webhook to explain why an out-of-process shipping rate is unavailable for the current cart without offering it as a selectable option. Add a result entry with the registered carrier's `carrier_code` and a non-blank `error_message`. The carrier must be active and assigned to the current store.
+
+The following example is the **webhook response body**:
+
+```json
+[
+  {
+    "op": "add",
+    "path": "result",
+    "value": {
+      "carrier_code": "DPS",
+      "error_message": "Express shipping is unavailable for this address."
+    }
+  }
+]
+```
+
+You can optionally include `carrier_title`. If you omit it, Commerce uses the configured carrier title. Do not send `available: false` in the webhook response. Commerce derives it from `error_message`.
+
+When a storefront GraphQL query requests `carrier_code`, `available`, and `error_message` under `available_shipping_methods`, the carrier error appears as an entry like this:
+
+```json
+{
+  "carrier_code": "DPS",
+  "available": false,
+  "error_message": "Express shipping is unavailable for this address."
+}
+```
+
+The error is associated with the carrier, not with a separate disabled method row. To explain why a particular method is unavailable, name it in the message and omit its selectable rate. Return other rates for the same carrier as usual.
+
+To hide a matching shipping method without showing a message, use [`remove: true`](#remove-shipping-method) instead.
+
 ## Remove shipping method
 
 The `plugin.magento.out_of_process_shipping_methods.api.shipping_rate_repository.get_rates` webhook allows you to remove specific shipping methods from the list of available options.

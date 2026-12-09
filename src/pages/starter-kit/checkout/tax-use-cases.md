@@ -67,6 +67,7 @@ The Appbuilder application receives the following payload as an `oopQuote` objec
         "sku": "SKU-1",
         "name": "Product Name 01",
         "parent_code": null,
+        "line_key": "item-1",
         "tax": null,
         "tax_breakdown": []
       },
@@ -131,6 +132,8 @@ The Appbuilder application receives the following payload as an `oopQuote` objec
 ```
 
 The `is_virtual` field indicates whether a product requires shipping. It is `true` for virtual, non-shippable products and `false` for physical products. Non-product lines, such as shipping, are also `false`.
+
+The `line_key` field identifies the cart item that a product item was built from. Non-product lines, such as shipping, gift wrapping, and custom fees, have no `line_key`. See [Identify cart items](#identify-cart-items).
 
 Responses to commerce webhooks are expected to modify the original request body in various ways (see [`Webhook responses and logging`](../../webhooks/responses.md)). The following response example uses the `replace` operation to set the tax field and the `add` operation to add different taxes to the `tax_breakdown` array.
 
@@ -211,6 +214,16 @@ In the following example, the cart contains two bundles. Each bundle contains on
 ```
 
 The taxable amount of `CHILD-A` is `195 * 1 * 2 - 39 = 351`, and the taxable amount of `CHILD-B` is `120.7 * 2 * 2 - 0 = 482.8`. Commerce sets the tax of `BUNDLE-1` to the sum of the tax returned for `CHILD-A` and `CHILD-B`.
+
+### Identify cart items
+
+Each product item in `oopQuote.items` carries the `line_key` of the cart item it was built from. Unlike `sku`, `line_key` is unique within the cart, even when the same SKU appears on more than one line. Items that aren't built from a cart item, such as shipping, gift wrapping, and custom fees, have no `line_key` and are identified by `code`.
+
+A configurable product, or a bundle with a fixed price, is sent as one item with the `line_key` of the parent cart item. A bundle with a dynamic price is sent as the items described in [Bundle products](#bundle-products), and each of them has the `line_key` of its own cart item.
+
+During the same request, `line_key` matches the `line_key` sent in the [totals collector webhooks](totals-collector-development-considerations.md#identify-cart-items). If your tax calculation needs cart or product attributes that aren't in `oopQuote`, you can add a [filtered context field](../../webhooks/hooks.md#context-field-filtration) such as `context_checkout_session.get_quote.get_all_items[sku,qty,line_key,parent_line_key]` to the hook and join each context item to its `oopQuote.items` entry by `line_key`.
+
+Don't store `line_key`, because the keys are assigned for each request.
 
 ## Collect adjustment taxes for credit memo
 

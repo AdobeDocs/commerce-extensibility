@@ -78,6 +78,8 @@ The request body includes the quote, shipping assignment, and current subtotal t
     "items": [
       {
         "item_id": "491",
+        "line_key": "item-1",
+        "parent_line_key": null,
         "quote_id": "1",
         "sku": "simple-product-1",
         "price": 500,
@@ -96,7 +98,7 @@ The request body includes the quote, shipping assignment, and current subtotal t
 }
 ```
 
-Your endpoint can use information such as item data and quote attributes to determine which prices to override.
+Your endpoint can use information such as item data and quote attributes to determine which prices to override. Read item data from `shippingAssignment.items`, which includes the items added in the current request. See [Identify cart items](totals-collector-development-considerations.md#identify-cart-items).
 
 ## Response format
 
@@ -106,8 +108,11 @@ The webhook endpoint must return a **JSON Patch** response. To override item pri
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `item_id` | int | yes | The `item_id` of the quote item to update. |
+| `item_id` | int | no | The `item_id` of the quote item to update. Items added in the current request have no `item_id` until the cart is saved. |
+| `line_key` | string | no | The `line_key` of the item in `shippingAssignment.items`. Use it to update items that aren't saved yet. If both `item_id` and `line_key` are set, Commerce uses `item_id`. |
 | `base_price` | float | yes | The new unit price in base currency. Commerce converts it to the store currency automatically. Must be non-negative; negative values are ignored. |
+
+Each entry must have `item_id` or `line_key`. Entries without either are ignored.
 
 ### Example: override prices for specific items
 
@@ -123,5 +128,19 @@ The webhook endpoint must return a **JSON Patch** response. To override item pri
 ```
 
 Adjust `item_id` values to match the items in the quote. Items not included in `price_updates` are left unchanged.
+
+### Example: override the price of an item that isn't saved yet
+
+```json
+{
+  "op": "replace",
+  "path": "result/price_updates",
+  "value": [
+      { "line_key": "item-2", "base_price": 19.99 }
+    ]
+}
+```
+
+To update items in every call, including the calls that run before the cart is saved, return the `line_key` of each item from the request instead of `item_id`.
 
 For implementation guidance and development considerations, see [Development considerations](totals-collector-development-considerations.md).

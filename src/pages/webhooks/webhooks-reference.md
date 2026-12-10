@@ -9057,6 +9057,7 @@ It cannot be triggered from the following source:
                 "sku": "string",
                 "name": "string",
                 "parent_code": "string",
+                "line_key": "string",
                 "tax": "object{}",
                 "tax_breakdown": "object{}[]"
             }
@@ -9157,11 +9158,14 @@ It cannot be triggered from the following source:
         "items": [
             {
                 "item_id": "int",
+                "line_key": "string",
+                "parent_line_key": "string",
                 "sku": "string",
                 "qty": "float",
                 "name": "string",
                 "price": "float",
                 "product_type": "string",
+                "is_virtual": "bool",
                 "row_total": "float",
                 "tax_amount": "float",
                 "discount_amount": "float"
@@ -9261,11 +9265,14 @@ It cannot be triggered from the following source:
         "items": [
             {
                 "item_id": "int",
+                "line_key": "string",
+                "parent_line_key": "string",
                 "sku": "string",
                 "qty": "float",
                 "name": "string",
                 "price": "float",
                 "product_type": "string",
+                "is_virtual": "bool",
                 "row_total": "float",
                 "tax_amount": "float",
                 "discount_amount": "float"
@@ -9352,11 +9359,14 @@ It cannot be triggered from the following source:
         "items": [
             {
                 "item_id": "int",
+                "line_key": "string",
+                "parent_line_key": "string",
                 "sku": "string",
                 "qty": "float",
                 "name": "string",
                 "price": "float",
                 "product_type": "string",
+                "is_virtual": "bool",
                 "row_total": "float",
                 "tax_amount": "float",
                 "discount_amount": "float"

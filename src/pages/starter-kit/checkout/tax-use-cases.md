@@ -67,6 +67,7 @@ The Appbuilder application receives the following payload as an `oopQuote` objec
         "sku": "SKU-1",
         "name": "Product Name 01",
         "parent_code": null,
+        "line_key": "item-1",
         "tax": null,
         "tax_breakdown": []
       },
@@ -131,6 +132,8 @@ The Appbuilder application receives the following payload as an `oopQuote` objec
 ```
 
 The `is_virtual` field indicates whether a product requires shipping. It is `true` for virtual, non-shippable products and `false` for physical products. Non-product lines, such as shipping, are also `false`.
+
+The `line_key` field identifies the cart item that a product item was built from. Non-product lines, such as shipping, gift wrapping, and custom fees, have no `line_key`. See [Identify cart items](#identify-cart-items).
 
 Responses to commerce webhooks are expected to modify the original request body in various ways (see [`Webhook responses and logging`](../../webhooks/responses.md)). The following response example uses the `replace` operation to set the tax field and the `add` operation to add different taxes to the `tax_breakdown` array.
 
@@ -211,6 +214,16 @@ In the following example, the cart contains two bundles. Each bundle contains on
 ```
 
 The taxable amount of `CHILD-A` is `195 * 1 * 2 - 39 = 351`, and the taxable amount of `CHILD-B` is `120.7 * 2 * 2 - 0 = 482.8`. Commerce sets the tax of `BUNDLE-1` to the sum of the tax returned for `CHILD-A` and `CHILD-B`.
+
+### Identify cart items
+
+Each product item in `oopQuote.items` carries the `line_key` of the cart item it was built from. Unlike `sku`, `line_key` is unique within the cart, even when the same SKU appears on more than one line. Items that aren't built from a cart item, such as shipping, gift wrapping, and custom fees, have no `line_key` and are identified by `code`.
+
+A configurable product, or a bundle with a fixed price, is sent as one item with the `line_key` of the parent cart item. A bundle with a dynamic price is sent as the items described in [Bundle products](#bundle-products), and each of them has the `line_key` of its own cart item.
+
+During the same request, `line_key` matches the `line_key` sent in the [totals collector webhooks](totals-collector-development-considerations.md#identify-cart-items). If your tax calculation needs cart or product attributes that aren't in `oopQuote`, you can add a [filtered context field](../../webhooks/hooks.md#context-field-filtration) such as `context_checkout_session.get_quote.get_all_items[sku,qty,line_key,parent_line_key]` to the hook and join each context item to its `oopQuote.items` entry by `line_key`.
+
+Don't store `line_key`, because the keys are assigned for each request.
 
 ## Collect adjustment taxes for credit memo
 
@@ -336,6 +349,60 @@ The adjustment refund and fee amounts are tax-exclusive, and the action can simp
   }
 ]
 ```
+
+## Record tax for invoices and credit memos
+
+You can record each paid invoice and refunded credit memo with a tax provider by subscribing to the `observer.sales_order_invoice_save_after` and `observer.sales_order_creditmemo_save_after` events. The `collect_taxes` webhook only calculates an estimate while the customer shops, but tax providers also need a saved document for each invoice and refund, because merchants file their tax returns from those documents.
+
+Commerce sends these events asynchronously, so a slow or unavailable provider doesn't delay invoice or refund creation, and I/O Events [delivers a failed event again](https://developer.adobe.com/events/docs/common/retry-doc).
+
+When you [install the app](tax-install.md#install), App Management creates the **Checkout Tax Reporting** event provider and subscribes the `record-tax-document` action to both events.
+
+Refer to [`actions/record-tax-document/index.js`](https://github.com/adobe/commerce-checkout-starter-kit/blob/main/apps/tax-integration/src/commerce-extensibility-1/actions/record-tax-document/index.js) for an example of how to record the documents. The example saves each document in App Builder State for seven days instead of sending it to a tax provider. To use a real provider, replace the `recordWithProvider` function with a call to its API.
+
+### Payload
+
+Both events send only the `entity_id` of the invoice or credit memo. Commerce sends `save_after` events before it commits the database transaction, so the action reads the invoice or credit memo and its order through the REST API instead of using the event data. It records only paid invoices and refunded credit memos, and skips the others.
+
+### Tax document
+
+The action builds the tax document from the amounts that Commerce saved, so it doesn't calculate the tax again. Each invoice and credit memo becomes its own document. For example, if an order for two shirts is invoiced one shirt at a time, the provider receives two invoice documents with half of the order's tax each.
+
+```json
+{
+  "type": "invoice",
+  "code": "000000011",
+  "invoiceNumber": null,
+  "orderNumber": "000000100",
+  "orderDate": "2026-01-15",
+  "date": "2026-01-16",
+  "currency": "USD",
+  "storeId": 1,
+  "lines": [
+    {
+      "number": "501",
+      "sku": "SHIRT",
+      "productType": "simple",
+      "parentOrderItemId": null,
+      "quantity": 1,
+      "rowTotal": 100,
+      "rowTotalIncludingTax": 108.1,
+      "discountAmount": 0,
+      "discountTaxCompensationAmount": 0,
+      "taxAmount": 8.1
+    }
+  ],
+  "shippingAmount": 0,
+  "shippingTaxAmount": 0,
+  "adjustmentFee": 0,
+  "adjustmentRefund": 0,
+  "taxAmount": 8.1
+}
+```
+
+The `number` of a line is the order item ID. Commerce doesn't calculate totals for a configurable product's child or a dynamic bundle's parent, so the document leaves those lines out. A configurable product is recorded on its parent line, and a dynamic bundle on its child lines.
+
+For a credit memo, `invoiceNumber` is the number of its invoice. A credit memo that refunds only shipping or an adjustment has no lines. All amounts are in the order currency, and dates are the UTC date of `created_at`.
 
 ## Tax inclusive vs tax exclusive pricing
 

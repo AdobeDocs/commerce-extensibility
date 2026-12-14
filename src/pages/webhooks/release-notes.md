@@ -9,6 +9,18 @@ keywords:
 
 These release notes describe the latest version of Adobe Commerce Webhooks.
 
+## Version 1.23.0
+
+### Release date
+
+December 2, 2026
+
+### Enhancements
+
+* Cart items in webhook payloads can now include keys that identify each cart line, including items that have not been saved yet. This allows apps, such as totals collector and tax integrations, to tell cart lines apart and link child items to their parent product. \<!-- CEXT-7102 --\>
+
+* The [`webhooks:info` command](commands.md#display-the-payload-of-a-webhook) and the **Webhooks List** Admin page now show payload details for more sales, email, and cart price rule webhooks. \<!-- CEXT-7079 --\>
+
 ## Version 1.22.0
 
 ### Release date

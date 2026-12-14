@@ -1467,6 +1467,7 @@
     {
       "page": "/starter-kit/checkout/shipping-use-cases",
       "avatars": [
+        "https://avatars.githubusercontent.com/u/23230314?v=4",
         "https://avatars.githubusercontent.com/u/11652541?v=4",
         "https://avatars.githubusercontent.com/u/133184706?v=4",
         "https://avatars.githubusercontent.com/u/8988184?v=4",
@@ -1476,7 +1477,7 @@
         "https://avatars.githubusercontent.com/u/16409901?v=4",
         "https://avatars.githubusercontent.com/u/98363870?v=4"
       ],
-      "lastUpdated": "11/19/2026"
+      "lastUpdated": "11/30/2026"
     },
     {
       "page": "/starter-kit/checkout/tax-install",

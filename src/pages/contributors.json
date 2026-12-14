@@ -1,7 +1,7 @@
 {
-  "total": 260,
+  "total": 261,
   "offset": 0,
-  "limit": 260,
+  "limit": 261,
   "data": [
     {
       "page": "/",
@@ -843,6 +843,7 @@
     {
       "page": "/config",
       "avatars": [
+        "https://avatars.githubusercontent.com/u/2979252?v=4",
         "https://avatars.githubusercontent.com/u/11652541?v=4",
         "https://avatars.githubusercontent.com/u/18550571?v=4",
         "https://avatars.githubusercontent.com/u/6577801?v=4",
@@ -854,7 +855,7 @@
         "https://avatars.githubusercontent.com/u/47368809?v=4",
         "https://avatars.githubusercontent.com/u/12731225?v=4"
       ],
-      "lastUpdated": "11/30/2026"
+      "lastUpdated": "12/4/2026"
     },
     {
       "page": "/developer-agent/",
@@ -1236,9 +1237,10 @@
     {
       "page": "/observability/",
       "avatars": [
+        "https://avatars.githubusercontent.com/u/2979252?v=4",
         "https://avatars.githubusercontent.com/u/11652541?v=4"
       ],
-      "lastUpdated": "5/14/2026"
+      "lastUpdated": "12/4/2026"
     },
     {
       "page": "/observability/api",
@@ -1277,6 +1279,13 @@
         "https://avatars.githubusercontent.com/u/11652541?v=4"
       ],
       "lastUpdated": "5/20/2026"
+    },
+    {
+      "page": "/observability/metrics",
+      "avatars": [
+        "https://avatars.githubusercontent.com/u/2979252?v=4"
+      ],
+      "lastUpdated": "12/4/2026"
     },
     {
       "page": "/oope-modules/",

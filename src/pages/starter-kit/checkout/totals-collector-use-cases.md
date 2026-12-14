@@ -73,6 +73,8 @@ The request body includes the quote, shipping assignment, and current totals. Th
     "items": [
       {
         "item_id": "1",
+        "line_key": "item-1",
+        "parent_line_key": null,
         "hash": "43893738b58abf4851c02719841321c0f946197b",
         "quote_id": "1",
         "product_id": "9",
@@ -88,7 +90,7 @@ The request body includes the quote, shipping assignment, and current totals. Th
 }
 ```
 
-Your endpoint can use this data (items, quantities, prices, customer/quote attributes) to compute discounts.
+Your endpoint can use this data (items, quantities, prices, customer/quote attributes) to compute discounts. Read item data from `shippingAssignment.items`, and use `line_key` to identify items that aren't saved yet. See [Identify cart items](totals-collector-development-considerations.md#identify-cart-items).
 
 ## Response format
 
@@ -103,7 +105,7 @@ The webhook endpoint must return a **JSON Patch** array. To supply discount data
 | `discount_description_array` | array | List of discount description labels to display on the cart/checkout.                                                                                                                                 |
 | `discount_rule_id_array` | array | Optional list of rule IDs associated with the discount, for display or reporting.                                                                                                                    |
 | `discount_type` | string | `"fixed"` or `"percentage"`. Default `"fixed"`. When the value is `"fixed"`, `base_discount` is the amount. When the value is `"percentage"`, it is the percentage, and the amount is derived from the basis.                  |
-| `discount_item_id_array` | array | When the discount applies to specific items, list of quote item IDs or indices (such as `[0, 1, 2]`). Empty or omitted when the discount applies to subtotal. In PaaS requests (Luma theme), this field should contain quote item hashes instead of item IDs.                                          |
+| `discount_item_id_array` | array | When the discount applies to specific items, list of quote item IDs or indices (such as `[0, 1, 2]`). Empty or omitted when the discount applies to subtotal. In PaaS requests (Luma theme), this field should contain quote item hashes instead of item IDs. To include items that aren't saved yet, add their `line_key` values.                                          |
 
 ### Example: fixed discount on entire cart
 

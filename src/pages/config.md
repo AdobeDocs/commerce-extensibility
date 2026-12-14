@@ -164,6 +164,7 @@
     - [Overview](/observability/index.md)
     - [Installation](/observability/installation.md)
     - [Configure subscriptions](/observability/configuration.md)
+    - [Metrics reference](/observability/metrics.md)
     - [Local development and testing](/observability/local-development.md)
     - [Implementing in App Builder](/observability/app-builder.md)
     - [REST APIs](/observability/api.md)

@@ -18,7 +18,20 @@ Configure the Admin UI SDK from the Commerce Admin by navigating to **Stores** >
 
 ### Enable and configure the Admin UI SDK
 
-The [**Configure eligible extensions**](./eligible-extensions-config.md) button displays a list of extensions that were installed with App Management. It also allows you to configure the eligible extensions that were installed before App Management became the primary installation method.
+Set **Enable Admin UI SDK** to **Yes** to enable the SDK. The `AdobeAdminIms` module must be enabled to use the Admin UI SDK.
+
+### Admin UI SDK security level
+
+The **Admin UI SDK security level** setting lets you choose the host used for extensions:
+
+* **Strict**: Uses the current host and is the recommended security level.
+* **Legacy**: Uses a legacy host as a temporary option for extension compatibility. Legacy mode will be deprecated soon and does not guarantee compatibility with every app.
+
+Authorization and token protections remain enforced at both security levels. Select the appropriate level and save your configuration.
+
+### Configure and refresh extensions
+
+The [**Configure extensions**](./eligible-extensions-config.md) button displays a list of extensions that were installed with App Management. It also allows you to configure the eligible extensions that were installed before App Management became the primary installation method.
 
 The **Refresh selected extensions** button reloads registrations for manually configured V1 extensions from the App Builder registry. Use it when you change an extension's registration in your App Builder application or publish a new V1 extension. This action does not refresh extensions installed with App Management.
 

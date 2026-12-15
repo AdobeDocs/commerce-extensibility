@@ -8,6 +8,22 @@ keywords:
 
 # Admin UI SDK release notes
 
+## Version 5.2.1
+
+### Release date
+
+December 15, 2026
+
+### Enhancements
+
+* Added a temporary [security-level setting](configuration.md#admin-ui-sdk-security-level) that lets merchants choose between the current **Strict** host and a **Legacy** host for extension compatibility. Legacy mode is a transitional option and does not guarantee compatibility with every app.
+
+* Refactored order, product, and customer mass-action controllers to share common logic, reducing duplication and improving maintainability.
+
+### Bug fixes
+
+* Improved initialization error handling. Configuration, extension discovery, and iframe connection failures now display actionable guidance instead of an indefinite loading spinner, with sanitized diagnostics, migration guidance, and a safe manual retry where supported.
+
 ## Version 5.2.0
 
 ### Release date

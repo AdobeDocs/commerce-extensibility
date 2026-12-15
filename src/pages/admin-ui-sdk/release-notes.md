@@ -12,7 +12,7 @@ keywords:
 
 ### Release date
 
-December 14, 2026
+December 15, 2026
 
 ### Enhancements
 

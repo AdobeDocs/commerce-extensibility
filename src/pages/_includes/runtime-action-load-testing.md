@@ -1,1 +1,0 @@
-Increasing memory, lowering concurrency, or both can give each invocation more headroom. The example values are a starting point, not a recommendation for every integration. Load-test your actions and adjust the values for your workload. Configure the values in your project source so they are retained when you deploy.

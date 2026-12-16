@@ -62,7 +62,7 @@ return {
 
 ## Tune runtime action limits
 
-If a synchronous webhook action handles sudden increases in traffic or memory-intensive work, configure its memory and action/container concurrency in the action's `actions.config.yaml` file. Adobe I/O Runtime defaults to 256 MB of memory and 200 concurrent invocations per action container.
+If a synchronous webhook action handles sudden increases in traffic or memory-intensive work, configure its memory and action/container concurrency in the action's `actions.config.yaml` file.
 
 For example, add `limits` to the action declaration:
 
@@ -76,9 +76,7 @@ check-stock:
     concurrency: 20
 ```
 
-<Fragment src="/_includes/runtime-action-load-testing.md" />
-
-<Fragment src="/_includes/runtime-action-limits.md" />
+<Fragment src="/_includes/runtime-action-tuning.md" />
 
 ## Webhooks example
 

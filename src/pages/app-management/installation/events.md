@@ -159,9 +159,7 @@ runtimeManifest:
             concurrency: 20
 ```
 
-<Fragment src="/_includes/runtime-action-memory-concurrency.md" />
-
-<Fragment src="/_includes/runtime-action-limits.md" />
+<Fragment src="/_includes/runtime-action-tuning.md" />
 
 ## Related topics
 

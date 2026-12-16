@@ -247,7 +247,7 @@ The Adobe Commerce Extensibility Code Samples repository contains samples that i
 
 ## Tune runtime action limits
 
-Event ingest and webhook consumer actions can receive bursts of traffic. Adobe I/O Runtime defaults to 256 MB of memory and 200 concurrent invocations per action container. When an action does not have enough memory for its workload, bursts can cause memory-exhaustion failures. Event failures may be retried, which can add load during a burst.
+Event ingest and webhook consumer actions can receive sudden increases in traffic.
 
 Configure limits on the action in its `actions.config.yaml` file. For example, add `limits` to the action that processes the event:
 
@@ -261,6 +261,4 @@ webhook:
     concurrency: 20
 ```
 
-<Fragment src="/_includes/runtime-action-load-testing.md" />
-
-<Fragment src="/_includes/runtime-action-limits.md" />
+<Fragment src="/_includes/runtime-action-tuning.md" />

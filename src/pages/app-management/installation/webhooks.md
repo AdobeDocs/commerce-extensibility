@@ -151,6 +151,27 @@ After changing `webhooks`, rebuild and deploy your app so the `pre-app-build` ho
 
 When your runtime action **handles** the HTTP callback from Commerce, you build the response body with [Webhook operations](../../webhooks/responses.md) (success, exception, add, replace, remove). The [`@adobe/aio-commerce-lib-webhooks`](https://github.com/adobe/aio-commerce-sdk/tree/main/packages/aio-commerce-lib-webhooks) package (responses entry point) provides optional helpers for that workflow. Declaring webhooks in `app.commerce.config` does not require installing it.
 
+## Tune runtime action limits
+
+When a webhook uses a runtime action to process work, configure memory and action/container concurrency on that action in your App Builder `app.config.yaml`. These limits are not configured in the webhook entry in `app.commerce.config`.
+
+The following example raises memory and lowers concurrency for an action:
+
+```yaml
+runtimeManifest:
+  packages:
+    my-package:
+      actions:
+        handle-webhook:
+          function: actions/handle-webhook/index.js
+          runtime: nodejs:24
+          limits:
+            memory: 1024
+            concurrency: 20
+```
+
+<Fragment src="/_includes/runtime-action-tuning.md" />
+
 ## Related documentation
 
 * [Install and access App Management](https://experienceleague.adobe.com/en/docs/commerce/app-management/install#access-app-management) (Experience League): user guide for App Management in the Admin.

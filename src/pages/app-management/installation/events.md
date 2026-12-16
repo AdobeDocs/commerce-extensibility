@@ -140,6 +140,27 @@ Both commerce and external event sources require a provider configuration:
 | `description` | string | Yes | Description of the provider. Maximum 255 characters. |
 | `key` | string | No | Optional unique key for the provider. Maximum 50 characters, alphanumeric with hyphens. |
 
+## Tune runtime action limits
+
+Event subscriptions identify the runtime actions to invoke. Configure memory and action/container concurrency on each action in your App Builder `app.config.yaml`, not in the event definition in `app.commerce.config`.
+
+The following example raises memory and lowers concurrency for an event handler:
+
+```yaml
+runtimeManifest:
+  packages:
+    my-package:
+      actions:
+        handle-order:
+          function: actions/handle-order/index.js
+          runtime: nodejs:24
+          limits:
+            memory: 1024
+            concurrency: 20
+```
+
+<Fragment src="/_includes/runtime-action-tuning.md" />
+
 ## Related topics
 
 [Webhooks](webhooks.md): Learn how to declare Commerce webhook subscriptions in `app.commerce.config` for App Management

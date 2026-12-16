@@ -147,6 +147,10 @@ export default defineConfig({
 
 After changing `webhooks`, rebuild and deploy your app so the `pre-app-build` hook refreshes generated artifacts. See [Build and deploy](../build-deploy.md) for more information.
 
+## Handler implementation (optional)
+
+When your runtime action **handles** the HTTP callback from Commerce, you build the response body with [Webhook operations](../../webhooks/responses.md) (success, exception, add, replace, remove). The [`@adobe/aio-commerce-lib-webhooks`](https://github.com/adobe/aio-commerce-sdk/tree/main/packages/aio-commerce-lib-webhooks) package (responses entry point) provides optional helpers for that workflow. Declaring webhooks in `app.commerce.config` does not require installing it.
+
 ## Tune runtime action limits
 
 When a webhook uses a runtime action to process work, configure memory and action/container concurrency on that action in your App Builder `app.config.yaml`. These limits are not configured in the webhook entry in `app.commerce.config`.
@@ -169,10 +173,6 @@ runtimeManifest:
 <Fragment src="/_includes/runtime-action-memory-concurrency.md" />
 
 <Fragment src="/_includes/runtime-action-limits.md" />
-
-## Handler implementation (optional)
-
-When your runtime action **handles** the HTTP callback from Commerce, you build the response body with [Webhook operations](../../webhooks/responses.md) (success, exception, add, replace, remove). The [`@adobe/aio-commerce-lib-webhooks`](https://github.com/adobe/aio-commerce-sdk/tree/main/packages/aio-commerce-lib-webhooks) package (responses entry point) provides optional helpers for that workflow. Declaring webhooks in `app.commerce.config` does not require installing it.
 
 ## Related documentation
 

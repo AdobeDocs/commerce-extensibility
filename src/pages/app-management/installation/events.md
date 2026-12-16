@@ -94,29 +94,6 @@ Rules filter events before they reach your runtime actions:
 | `operator` | string | Comparison operator: `greaterThan`, `lessThan`, `equal`, `regex`, `in`, `onChange`. |
 | `value` | string | The value to compare against. |
 
-## Tune runtime action limits
-
-Event subscriptions identify the runtime actions to invoke. Configure memory and action/container concurrency on each action in your App Builder `app.config.yaml`, not in the event definition in `app.commerce.config`.
-
-The following example raises memory and lowers concurrency for an event handler:
-
-```yaml
-runtimeManifest:
-  packages:
-    my-package:
-      actions:
-        handle-order:
-          function: actions/handle-order/index.js
-          runtime: nodejs:24
-          limits:
-            memory: 1024
-            concurrency: 20
-```
-
-<Fragment src="/_includes/runtime-action-memory-concurrency.md" />
-
-<Fragment src="/_includes/runtime-action-limits.md" />
-
 ## External events
 
 External events are triggered by third-party services outside Adobe Commerce.
@@ -162,6 +139,29 @@ Both commerce and external event sources require a provider configuration:
 | `label` | string | Yes | Display name for the provider. Maximum 100 characters. |
 | `description` | string | Yes | Description of the provider. Maximum 255 characters. |
 | `key` | string | No | Optional unique key for the provider. Maximum 50 characters, alphanumeric with hyphens. |
+
+## Tune runtime action limits
+
+Event subscriptions identify the runtime actions to invoke. Configure memory and action/container concurrency on each action in your App Builder `app.config.yaml`, not in the event definition in `app.commerce.config`.
+
+The following example raises memory and lowers concurrency for an event handler:
+
+```yaml
+runtimeManifest:
+  packages:
+    my-package:
+      actions:
+        handle-order:
+          function: actions/handle-order/index.js
+          runtime: nodejs:24
+          limits:
+            memory: 1024
+            concurrency: 20
+```
+
+<Fragment src="/_includes/runtime-action-memory-concurrency.md" />
+
+<Fragment src="/_includes/runtime-action-limits.md" />
 
 ## Related topics
 

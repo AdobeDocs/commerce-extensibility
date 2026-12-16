@@ -29,26 +29,6 @@ To get the URL of the webhook, run the following command:
 aio runtime action get webhook/check-stock --url
 ```
 
-## Tune runtime action limits
-
-If a synchronous webhook action handles sudden increases in traffic or memory-intensive work, configure its memory and action/container concurrency in the action's `actions.config.yaml` file. Adobe I/O Runtime defaults to 256 MB of memory and 200 concurrent invocations per action container.
-
-For example, add `limits` to the action declaration:
-
-```yaml
-check-stock:
-  function: check-stock/index.js
-  web: 'yes'
-  runtime: nodejs:16
-  limits:
-    memory: 1024
-    concurrency: 20
-```
-
-<Fragment src="/_includes/runtime-action-load-testing.md" />
-
-<Fragment src="/_includes/runtime-action-limits.md" />
-
 By default, `synchronous webhook` actions have the following response:
 
 <CodeBlock slots="heading, code" repeat="2" languages="javascript, javascript" />
@@ -79,6 +59,26 @@ return {
   }
 }
 ```
+
+## Tune runtime action limits
+
+If a synchronous webhook action handles sudden increases in traffic or memory-intensive work, configure its memory and action/container concurrency in the action's `actions.config.yaml` file. Adobe I/O Runtime defaults to 256 MB of memory and 200 concurrent invocations per action container.
+
+For example, add `limits` to the action declaration:
+
+```yaml
+check-stock:
+  function: check-stock/index.js
+  web: 'yes'
+  runtime: nodejs:16
+  limits:
+    memory: 1024
+    concurrency: 20
+```
+
+<Fragment src="/_includes/runtime-action-load-testing.md" />
+
+<Fragment src="/_includes/runtime-action-limits.md" />
 
 ## Webhooks example
 

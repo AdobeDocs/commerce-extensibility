@@ -70,7 +70,7 @@ For example, add `limits` to the action declaration:
 check-stock:
   function: check-stock/index.js
   web: 'yes'
-  runtime: nodejs:16
+  runtime: nodejs:22
   limits:
     memory: 1024
     concurrency: 20

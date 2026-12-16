@@ -781,6 +781,50 @@ This hook sends the following JSON object to the webhook endpoint:
 }
 ```
 
+#### Admin user context
+
+The `context_admin_user` context retrieves the acting authenticated human Admin user's identity without exposing the full Admin user or session object. It supports `context_admin_user.get_username` and `context_admin_user.get_email` for native Admin actions (`adminhtml`) and human-authenticated Admin REST requests (including Adobe IMS).
+
+<CodeBlock slots="heading, code" repeat="2" languages="XML, YAML" />
+
+##### webhooks.xml (PaaS)
+
+```xml
+<fields>
+    <field name="admin_user.username" source="context_admin_user.get_username" />
+    <field name="admin_user.email" source="context_admin_user.get_email" />
+</fields>
+```
+
+##### Admin (SaaS)
+
+```yaml
+Hook Fields
+
+Name: admin_user.username
+Source: context_admin_user.get_username
+Active: Yes
+
+Name: admin_user.email
+Source: context_admin_user.get_email
+Active: Yes
+```
+
+This hook sends the following JSON object to the webhook endpoint:
+
+```json
+{
+    "admin_user": {
+        "username": "jdoe",
+        "email": "jdoe@example.com"
+    }
+}
+```
+
+For integration or service-account requests, storefront customer or guest actions, CLI commands, cron jobs, and queue workers, both fields resolve to `null`. On Adobe Commerce as a Cloud Service (SaaS), Adobe IMS OAuth Server-to-Server technical accounts (`@techacct.adobe.com`) are excluded by default.
+
+[PaaS Only](https://experienceleague.adobe.com/en/docs/commerce/user-guides/product-solutions) To exclude specific non-human Admin email domains in PaaS or on-premises deployments, configure the `excludedEmailSuffixes` argument on `Magento\AdobeCommerceOutOfProcessExtensibility\Model\Context\AdminUserContext` in a custom module's `etc/di.xml` file. See [Admin user context](../events/context-fields.md#admin-user-context) for a configuration example.
+
 ### Context field filtration
 
 When a context method returns an array of objects, you can filter the fields included in the result by appending a comma-separated list of field paths in square brackets to the source expression. This lets you reduce the payload size by including only the fields you need.

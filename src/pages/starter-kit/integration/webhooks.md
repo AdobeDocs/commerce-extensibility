@@ -45,9 +45,9 @@ check-stock:
     concurrency: 20
 ```
 
-Increasing memory, lowering concurrency, or both can give each invocation more headroom. The example values are a starting point, not a recommendation for every integration. Load-test your action and adjust the values for your workload. Configure the values in your project source so they are retained when you deploy.
+<Fragment src="/_includes/runtime-action-load-testing.md" />
 
-Use the `memory` and `concurrency` fields supported by the [App Builder configuration reference](https://developer.adobe.com/app-builder/docs/guides/app_builder_guides/configuration/configuration). For supported ranges and Runtime behavior, see [Runtime system settings](https://developer.adobe.com/app-builder/docs/guides/runtime_guides/system-settings) and the [throughput tuning guide](https://adobedocs.github.io/adobeio-runtime/guides/throughput_tuning.html). Review runtime activation logs or the Developer Console Runtime Activations view for memory-exhaustion errors after deployment.
+<Fragment src="/_includes/runtime-action-limits.md" />
 
 By default, `synchronous webhook` actions have the following response:
 

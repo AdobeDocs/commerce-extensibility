@@ -29,6 +29,26 @@ To get the URL of the webhook, run the following command:
 aio runtime action get webhook/check-stock --url
 ```
 
+## Tune runtime action limits
+
+If a synchronous webhook action handles sudden increases in traffic or memory-intensive work, configure its memory and action/container concurrency in the action's `actions.config.yaml` file. Adobe I/O Runtime defaults to 256 MB of memory and 200 concurrent invocations per action container.
+
+For example, add `limits` to the action declaration:
+
+```yaml
+check-stock:
+  function: check-stock/index.js
+  web: 'yes'
+  runtime: nodejs:16
+  limits:
+    memory: 1024
+    concurrency: 20
+```
+
+Increasing memory, lowering concurrency, or both can give each invocation more headroom. The example values are a starting point, not a recommendation for every integration. Load-test your action and adjust the values for your workload. Configure the values in your project source so they are retained when you deploy.
+
+Use the `memory` and `concurrency` fields supported by the [App Builder configuration reference](https://developer.adobe.com/app-builder/docs/guides/app_builder_guides/configuration/configuration). For supported ranges and Runtime behavior, see [Runtime system settings](https://developer.adobe.com/app-builder/docs/guides/runtime_guides/system-settings) and the [throughput tuning guide](https://adobedocs.github.io/adobeio-runtime/guides/throughput_tuning.html). Review runtime activation logs or the Developer Console Runtime Activations view for memory-exhaustion errors after deployment.
+
 By default, `synchronous webhook` actions have the following response:
 
 <CodeBlock slots="heading, code" repeat="2" languages="javascript, javascript" />

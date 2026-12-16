@@ -147,6 +147,29 @@ export default defineConfig({
 
 After changing `webhooks`, rebuild and deploy your app so the `pre-app-build` hook refreshes generated artifacts. See [Build and deploy](../build-deploy.md) for more information.
 
+## Tune runtime action limits
+
+When a webhook uses a runtime action to process work, configure memory and action/container concurrency on that action in your App Builder `app.config.yaml`. These limits are not configured in the webhook entry in `app.commerce.config`.
+
+The following example raises memory and lowers concurrency for an action:
+
+```yaml
+runtimeManifest:
+  packages:
+    my-package:
+      actions:
+        handle-webhook:
+          function: actions/handle-webhook/index.js
+          runtime: nodejs:24
+          limits:
+            memory: 1024
+            concurrency: 20
+```
+
+Adobe I/O Runtime defaults to 256 MB of memory and 200 concurrent invocations per action container. Bursty traffic can cause memory exhaustion when an action does not have enough memory for its workload. Increasing memory, lowering concurrency, or both can give each invocation more headroom. The example values are a starting point, not a recommendation for every app. Load-test your actions and adjust the values for your workload.
+
+Use the `memory` and `concurrency` fields supported by the [App Builder configuration reference](https://developer.adobe.com/app-builder/docs/guides/app_builder_guides/configuration/configuration). For supported ranges and Runtime behavior, see [Runtime system settings](https://developer.adobe.com/app-builder/docs/guides/runtime_guides/system-settings) and the [throughput tuning guide](https://adobedocs.github.io/adobeio-runtime/guides/throughput_tuning.html). Review runtime activation logs or the Developer Console Runtime Activations view for memory-exhaustion errors after deployment.
+
 ## Handler implementation (optional)
 
 When your runtime action **handles** the HTTP callback from Commerce, you build the response body with [Webhook operations](../../webhooks/responses.md) (success, exception, add, replace, remove). The [`@adobe/aio-commerce-lib-webhooks`](https://github.com/adobe/aio-commerce-sdk/tree/main/packages/aio-commerce-lib-webhooks) package (responses entry point) provides optional helpers for that workflow. Declaring webhooks in `app.commerce.config` does not require installing it.

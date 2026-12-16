@@ -244,3 +244,23 @@ The Adobe Commerce Extensibility Code Samples repository contains samples that i
 
 - [Scheduled ingestion action](https://github.com/adobe/adobe-commerce-samples/tree/main/starter-kit/add-ingestion-scheduler)
 - [Customizing an event ingestion webhook](https://github.com/adobe/adobe-commerce-samples/tree/main/starter-kit/customize-ingestion-webhook)
+
+## Tune runtime action limits
+
+Event ingest and webhook consumer actions can receive bursts of traffic. Adobe I/O Runtime defaults to 256 MB of memory and 200 concurrent invocations per action container. When an action does not have enough memory for its workload, bursts can cause memory-exhaustion failures. Event failures may be retried, which can add load during a burst.
+
+Configure limits on the action in its `actions.config.yaml` file. For example, add `limits` to the action that processes the event:
+
+```yaml
+webhook:
+  function: ./consumer/index.js
+  web: 'no'
+  runtime: nodejs:22
+  limits:
+    memory: 1024
+    concurrency: 20
+```
+
+Increasing memory, lowering concurrency, or both can give each invocation more headroom. The example values are a starting point, not a recommendation for every integration. Load-test your actions and adjust the values for your workload. Configure the values in your project source so they are retained when you deploy.
+
+Use the `memory` and `concurrency` fields supported by the [App Builder configuration reference](https://developer.adobe.com/app-builder/docs/guides/app_builder_guides/configuration/configuration). For supported ranges and Runtime behavior, see [Runtime system settings](https://developer.adobe.com/app-builder/docs/guides/runtime_guides/system-settings) and the [throughput tuning guide](https://adobedocs.github.io/adobeio-runtime/guides/throughput_tuning.html). Review runtime activation logs or the Developer Console Runtime Activations view for memory-exhaustion errors after deployment.

@@ -21,14 +21,14 @@ In the request that adds a product to the cart, Commerce collects totals before 
 
 `shippingAssignment.items` lists only products, including virtual, downloadable, and gift card products, so every item has a `line_key`. Shipping and fees are not items and have no `line_key`. To find the child items of a parent item, select the items whose `parent_line_key` equals the parent's `line_key`. The `qty` of a child item is the quantity for one unit of its parent, so multiply it by the parent's `qty` to get the total quantity.
 
-Within one request, an item keeps the same `line_key` in every totals and tax webhook call, including the calls that run before and after the cart is saved. The keys are assigned for each request from the order of the items in the cart. An unchanged cart usually gets the same keys in the next request, so Commerce can reuse cached responses, but this isn't guaranteed. When items are added or removed, the keys of other items can change in the next request, so don't store a `line_key` or use it across requests. Use `item_id` when you need a reference that outlasts the request.
+Within one request, an item keeps the same `line_key` in every shipping, totals, and tax webhook call, including the calls that run before and after the cart is saved. The keys are assigned for each request from the order of the items in the cart. An unchanged cart usually gets the same keys in the next request, so Commerce can reuse cached responses, but this isn't guaranteed. When items are added or removed, the keys of other items can change in the next request, so don't store a `line_key` or use it across requests. Use `item_id` when you need a reference that outlasts the request.
 
 Use `line_key` to refer to an item in a response:
 
 - In the item prices webhook, set `line_key` in a `price_updates` entry. See [Item price use cases](totals-collector-item-prices.md#price-update-object-fields).
 - In the discount webhook, list the item's `line_key` in `discount_item_id_array`. See [Totals collector use cases](totals-collector-use-cases.md#result-object-discount-handler).
 
-The [tax webhook](tax-use-cases.md#identify-cart-items) sends the same `line_key` for each product item in `oopQuote.items`, so a tax app can match its items to the items in the totals webhooks.
+The [shipping webhook](shipping-use-cases.md#identify-cart-items) sends the same `line_key` and `parent_line_key` on `rateRequest.all_items`, and the [tax webhook](tax-use-cases.md#identify-cart-items) sends the same `line_key` for each product item in `oopQuote.items`.
 
 ## Quote data
 

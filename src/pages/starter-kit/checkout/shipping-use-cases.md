@@ -60,6 +60,8 @@ Payload example:
         "all_items": [
             {
                 "item_id": "1",
+                "line_key": "item-1",
+                "parent_line_key": null,
                 "quote_id": "1",
                 "created_at": "2025-02-18 14:57:03",
                 "updated_at": "2025-02-24 03:44:49",
@@ -145,6 +147,17 @@ The request payload also contains information about the selected shipping method
 Additionally, the request payload contains custom attributes for the shipping address. See [Customer address attributes](https://experienceleague.adobe.com/en/docs/commerce-admin/customers/customer-accounts/attributes/address-attributes) for information on creating custom address attributes.
 
 You can find examples of how to use shipping addresses, customer data, and product attributes in your App Builder application in [`actions/shipping-methods.js`](https://github.com/adobe/commerce-checkout-starter-kit/blob/main/apps/shipping-method/src/commerce-extensibility-1/actions/shipping-methods/index.js).
+
+### Identify cart items
+
+When a product is added to a cart that already has a shipping address set, `get_rates` runs during pre-save totals collection before the new items are saved, so those items have no `item_id` and their child items have no `parent_item_id`. To identify items in every call, each item in `rateRequest.all_items` and `context_checkout_session.get_quote.get_all_items` includes these fields:
+
+- `line_key` identifies the item within the cart, for example `item-2`. Treat it as an opaque string.
+- `parent_line_key` is the `line_key` of the parent item, such as the bundle or configurable product that a child item belongs to. It is `null` for top-level items.
+
+Within one request, an item keeps the same `line_key` across shipping, [totals collector](totals-collector-development-considerations.md#identify-cart-items), and [tax](tax-use-cases.md#identify-cart-items) webhooks, including calls that run before and after the cart is saved. Don't store `line_key`, because the keys are assigned for each request. Use `item_id` when you need a reference that outlasts the request.
+
+While `get_rates` runs for a quote, `context_checkout_session.get_quote` also returns the cart the rate request belongs to, including for guests and before the quote is saved. Context fields and hook rules on `context_checkout_session.get_quote` evaluate against that cart.
 
 ### GraphQL
 

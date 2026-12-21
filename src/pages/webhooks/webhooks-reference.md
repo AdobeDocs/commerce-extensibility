@@ -8817,7 +8817,9 @@ It cannot be triggered from the following source:
                         "option_id": "string",
                         "option_value": "string"
                     }
-                ]
+                ],
+                "line_key": "string",
+                "parent_line_key": "string|null"
             }
         ],
         "orig_country_id": "string",

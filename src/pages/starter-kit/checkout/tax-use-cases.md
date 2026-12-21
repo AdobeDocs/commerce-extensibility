@@ -221,7 +221,7 @@ Each product item in `oopQuote.items` carries the `line_key` of the cart item it
 
 A configurable product, or a bundle with a fixed price, is sent as one item with the `line_key` of the parent cart item. A bundle with a dynamic price is sent as the items described in [Bundle products](#bundle-products), and each of them has the `line_key` of its own cart item.
 
-During the same request, `line_key` matches the `line_key` sent in the [totals collector webhooks](totals-collector-development-considerations.md#identify-cart-items). If your tax calculation needs cart or product attributes that aren't in `oopQuote`, you can add a [filtered context field](../../webhooks/hooks.md#context-field-filtration) such as `context_checkout_session.get_quote.get_all_items[sku,qty,line_key,parent_line_key]` to the hook and join each context item to its `oopQuote.items` entry by `line_key`.
+During the same request, `line_key` matches the `line_key` sent in the [shipping](shipping-use-cases.md#identify-cart-items) and [totals collector](totals-collector-development-considerations.md#identify-cart-items) webhooks. If your tax calculation needs cart or product attributes that aren't in `oopQuote`, you can add a [filtered context field](../../webhooks/hooks.md#context-field-filtration) such as `context_checkout_session.get_quote.get_all_items[sku,qty,line_key,parent_line_key]` to the hook and join each context item to its `oopQuote.items` entry by `line_key`.
 
 Don't store `line_key`, because the keys are assigned for each request.
 

@@ -359,6 +359,67 @@ Your event payload will contain the following data:
 }
 ```
 
+#### Admin user context
+
+The `context_admin_user` context retrieves the acting authenticated human Admin user's identity without exposing the full Admin user or session object. It supports two field sources:
+
+- `context_admin_user.get_username` — The acting Admin user's username (`string|null`).
+- `context_admin_user.get_email` — The acting Admin user's email address (`string|null`).
+
+Identity is captured synchronously in the originating execution context (before asynchronous event delivery) for native Admin actions (`adminhtml`) and human-authenticated Admin REST requests, including Adobe IMS-authenticated requests.
+
+<CodeBlock slots="heading, code" repeat="2" languages="XML, YAML" />
+
+##### io_events.xml (PaaS)
+
+```xml
+<fields>
+    <field name="admin_user.username" source="context_admin_user.get_username" />
+    <field name="admin_user.email" source="context_admin_user.get_email" />
+</fields>
+```
+
+##### Admin (SaaS)
+
+```yaml
+Event Fields
+
+Name: admin_user.username
+Source: context_admin_user.get_username
+Active: Yes
+
+Name: admin_user.email
+Source: context_admin_user.get_email
+Active: Yes
+```
+
+Your event payload will contain the following data:
+
+```json
+{
+    "admin_user": {
+        "username": "jdoe",
+        "email": "jdoe@example.com"
+    }
+}
+```
+
+When no authenticated human Admin identity is available—such as for integration or service-account requests, storefront customer or guest actions, CLI commands, cron jobs, or queue workers—both `context_admin_user.get_username` and `context_admin_user.get_email` resolve to `null`.
+
+On Adobe Commerce as a Cloud Service (SaaS), Adobe IMS OAuth Server-to-Server technical accounts (`@techacct.adobe.com`) are excluded by default and resolve to `null`.
+
+[PaaS Only](https://experienceleague.adobe.com/en/docs/commerce/user-guides/product-solutions) To exclude specific non-human Admin email domains (such as Adobe IMS technical accounts) in PaaS or on-premises deployments, configure the `excludedEmailSuffixes` argument on `Magento\AdobeCommerceOutOfProcessExtensibility\Model\Context\AdminUserContext` in your custom module's `etc/di.xml` file (matched case-insensitively):
+
+```xml
+<type name="Magento\AdobeCommerceOutOfProcessExtensibility\Model\Context\AdminUserContext">
+    <arguments>
+        <argument name="excludedEmailSuffixes" xsi:type="array">
+            <item name="adobe_ims_tech_account" xsi:type="string">@techacct.adobe.com</item>
+        </argument>
+    </arguments>
+</type>
+```
+
 ## Context field filtration
 
 When a context method returns an array of objects, you can filter the fields included in the result by appending a comma-separated list of field paths in square brackets to the source expression. This lets you reduce the payload size by including only the fields you need.

@@ -60,6 +60,24 @@ return {
 }
 ```
 
+## Tune runtime action limits
+
+If a synchronous webhook action handles sudden increases in traffic or memory-intensive work, configure its memory and action/container concurrency in the action's `actions.config.yaml` file.
+
+For example, add `limits` to the action declaration:
+
+```yaml
+check-stock:
+  function: check-stock/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  limits:
+    memory: 1024
+    concurrency: 20
+```
+
+<Fragment src="/_includes/runtime-action-tuning.md" />
+
 ## Webhooks example
 
 The Adobe Commerce integration starter kit can use the [Adobe Commerce webhook module](../../webhooks/index.md) to allow intercepting flows in Adobe Commerce.

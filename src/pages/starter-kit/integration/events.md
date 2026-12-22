@@ -238,6 +238,24 @@ return {
 }
 ```
 
+## Tune runtime action limits
+
+Event ingest and webhook consumer actions can receive sudden increases in traffic.
+
+Configure limits on the action in its `actions.config.yaml` file. For example, add `limits` to the action that processes the event:
+
+```yaml
+webhook:
+  function: ./consumer/index.js
+  web: 'no'
+  runtime: nodejs:22
+  limits:
+    memory: 1024
+    concurrency: 20
+```
+
+<Fragment src="/_includes/runtime-action-tuning.md" />
+
 ## Sample code
 
 The Adobe Commerce Extensibility Code Samples repository contains samples that illustrate the following concepts:
